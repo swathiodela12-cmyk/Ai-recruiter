@@ -1,0 +1,101 @@
+candidate_id,rank,score,reasoning
+CAND_0002025,1,1.0,Senior AI Engineer with 5.9 yrs experience.
+CAND_0039754,2,0.9963,Senior Applied Scientist with 16.2 yrs experience.
+CAND_0088025,3,0.9822,Staff Machine Learning Engineer with 8.6 yrs experience.
+CAND_0042029,4,0.8987,Senior Data Scientist with 6.5 yrs experience.
+CAND_0016163,5,0.8982,Applied ML Engineer with 6.7 yrs experience.
+CAND_0060072,6,0.8864,Staff Machine Learning Engineer with 5.7 yrs experience.
+CAND_0050876,7,0.885,Applied ML Engineer with 6.0 yrs experience.
+CAND_0074735,8,0.8841,Applied ML Engineer with 5.5 yrs experience.
+CAND_0086022,9,0.8663,Senior Applied Scientist with 5.3 yrs experience.
+CAND_0047721,10,0.8658,Senior Data Scientist with 7.0 yrs experience.
+CAND_0018722,11,0.8594,Recommendation Systems Engineer with 6.6 yrs experience.
+CAND_0064326,12,0.859,Search Engineer with 7.6 yrs experience.
+CAND_0045778,13,0.8439,Senior Software Engineer (ML) with 4.4 yrs experience.
+CAND_0020708,14,0.843,Search Engineer with 4.2 yrs experience.
+CAND_0005649,15,0.843,Senior Data Scientist with 7.4 yrs experience.
+CAND_0058517,16,0.8416,Computer Vision Engineer with 5.1 yrs experience.
+CAND_0032515,17,0.8407,Machine Learning Engineer with 5.1 yrs experience.
+CAND_0093547,18,0.8371,Senior Machine Learning Engineer with 2.9 yrs experience.
+CAND_0096142,19,0.8366,Applied ML Engineer with 5.0 yrs experience.
+CAND_0018499,20,0.8352,Senior Machine Learning Engineer with 7.2 yrs experience.
+CAND_0051615,21,0.8352,Search Engineer with 4.6 yrs experience.
+CAND_0007411,22,0.8348,Senior Machine Learning Engineer with 8.0 yrs experience.
+CAND_0017960,23,0.8197,Recommendation Systems Engineer with 7.7 yrs experience.
+CAND_0014440,24,0.8174,Recommendation Systems Engineer with 6.4 yrs experience.
+CAND_0049538,25,0.8152,Applied ML Engineer with 5.8 yrs experience.
+CAND_0059017,26,0.8152,AI Research Engineer with 6.8 yrs experience.
+CAND_0044883,27,0.811,AI Engineer with 6.3 yrs experience.
+CAND_0074731,28,0.8097,Data Scientist with 6.6 yrs experience.
+CAND_0006833,29,0.8042,AI Research Engineer with 5.7 yrs experience.
+CAND_0042008,30,0.8024,ML Engineer with 5.6 yrs experience.
+CAND_0076163,31,0.8024,NLP Engineer with 6.9 yrs experience.
+CAND_0084498,32,0.8015,Junior ML Engineer with 3.1 yrs experience.
+CAND_0008978,33,0.7996,Junior ML Engineer with 6.7 yrs experience.
+CAND_0092255,34,0.7992,ML Engineer with 5.2 yrs experience.
+CAND_0071974,35,0.7987,Senior AI Engineer with 7.8 yrs experience.
+CAND_0098846,36,0.7969,AI Engineer with 7.6 yrs experience.
+CAND_0049808,37,0.7951,Data Analyst with 7.2 yrs experience.
+CAND_0061655,38,0.7946,Machine Learning Engineer with 4.6 yrs experience.
+CAND_0015493,39,0.7928,Data Scientist with 6.4 yrs experience.
+CAND_0078042,40,0.7928,Applied ML Engineer with 4.7 yrs experience.
+CAND_0037944,41,0.791,Senior Data Scientist with 4.9 yrs experience.
+CAND_0074486,42,0.7901,Computer Vision Engineer with 5.5 yrs experience.
+CAND_0015581,43,0.7887,Senior Software Engineer (ML) with 6.0 yrs experience.
+CAND_0009516,44,0.7869,AI Specialist with 6.9 yrs experience.
+CAND_0016268,45,0.7869,Computer Vision Engineer with 3.6 yrs experience.
+CAND_0011125,46,0.7859,Junior ML Engineer with 6.6 yrs experience.
+CAND_0032527,47,0.7841,Junior ML Engineer with 3.9 yrs experience.
+CAND_0049615,48,0.7805,ML Engineer with 5.1 yrs experience.
+CAND_0010603,49,0.7782,ML Engineer with 5.3 yrs experience.
+CAND_0012957,50,0.7768,Search Engineer with 4.9 yrs experience.
+CAND_0031143,51,0.7759,ML Engineer with 5.5 yrs experience.
+CAND_0021729,52,0.7745,Junior ML Engineer with 3.5 yrs experience.
+CAND_0011687,53,0.7736,Senior NLP Engineer with 7.8 yrs experience.
+CAND_0002344,54,0.7736,Senior Software Engineer (ML) with 4.7 yrs experience.
+CAND_0014063,55,0.7713,AI Specialist with 5.4 yrs experience.
+CAND_0090584,56,0.7704,ML Engineer with 5.1 yrs experience.
+CAND_0024990,57,0.7704,Junior ML Engineer with 5.2 yrs experience.
+CAND_0057701,58,0.7695,Recommendation Systems Engineer with 4.1 yrs experience.
+CAND_0028793,59,0.7691,Search Engineer with 7.2 yrs experience.
+CAND_0001930,60,0.7681,Senior Software Engineer (ML) with 6.9 yrs experience.
+CAND_0046353,61,0.7681,ML Engineer with 6.4 yrs experience.
+CAND_0016359,62,0.7677,Senior Software Engineer with 6.4 yrs experience.
+CAND_0044213,63,0.7672,AI Specialist with 3.7 yrs experience.
+CAND_0057369,64,0.7672,Computer Vision Engineer with 3.4 yrs experience.
+CAND_0001819,65,0.7659,ML Engineer with 4.4 yrs experience.
+CAND_0052682,66,0.7649,NLP Engineer with 6.6 yrs experience.
+CAND_0082489,67,0.7649,ML Engineer with 5.3 yrs experience.
+CAND_0098628,68,0.7636,Senior Software Engineer with 3.4 yrs experience.
+CAND_0078579,69,0.7622,Data Scientist with 4.7 yrs experience.
+CAND_0095207,70,0.7613,Computer Vision Engineer with 4.0 yrs experience.
+CAND_0011489,71,0.7608,ML Engineer with 5.8 yrs experience.
+CAND_0080534,72,0.7581,ML Engineer with 3.8 yrs experience.
+CAND_0051630,73,0.7576,Machine Learning Engineer with 6.0 yrs experience.
+CAND_0038206,74,0.7572,Data Scientist with 3.5 yrs experience.
+CAND_0026716,75,0.7558,Computer Vision Engineer with 5.6 yrs experience.
+CAND_0005538,76,0.7503,Senior AI Engineer with 5.9 yrs experience.
+CAND_0089498,77,0.7499,AI Specialist with 5.8 yrs experience.
+CAND_0066999,78,0.7494,Recommendation Systems Engineer with 5.9 yrs experience.
+CAND_0003977,79,0.7481,Recommendation Systems Engineer with 4.6 yrs experience.
+CAND_0039383,80,0.744,Applied ML Engineer with 7.1 yrs experience.
+CAND_0088354,81,0.744,Junior ML Engineer with 6.5 yrs experience.
+CAND_0070398,82,0.7435,Machine Learning Engineer with 7.2 yrs experience.
+CAND_0026448,83,0.743,Backend Engineer with 6.5 yrs experience.
+CAND_0063097,84,0.743,Senior Software Engineer (ML) with 6.5 yrs experience.
+CAND_0020877,85,0.7421,Applied ML Engineer with 5.1 yrs experience.
+CAND_0002612,86,0.7398,Software Engineer with 6.9 yrs experience.
+CAND_0047358,87,0.7376,Frontend Engineer with 8.6 yrs experience.
+CAND_0077337,88,0.7376,Staff Machine Learning Engineer with 7.0 yrs experience.
+CAND_0036291,89,0.7371,Computer Vision Engineer with 5.2 yrs experience.
+CAND_0043676,90,0.7371,Senior Software Engineer (ML) with 6.1 yrs experience.
+CAND_0076412,91,0.7371,AI Research Engineer with 5.8 yrs experience.
+CAND_0075504,92,0.7366,Junior ML Engineer with 3.0 yrs experience.
+CAND_0009974,93,0.7335,Data Engineer with 7.2 yrs experience.
+CAND_0043511,94,0.7321,Mobile Developer with 5.3 yrs experience.
+CAND_0076482,95,0.7321,ML Engineer with 6.6 yrs experience.
+CAND_0054050,96,0.7316,Software Engineer with 7.2 yrs experience.
+CAND_0037566,97,0.7312,Machine Learning Engineer with 6.9 yrs experience.
+CAND_0032270,98,0.7307,Data Scientist with 4.4 yrs experience.
+CAND_0089615,99,0.7307,Data Analyst with 7.8 yrs experience.
+CAND_0075409,100,0.7303,Junior ML Engineer with 3.2 yrs experience.

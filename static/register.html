@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Create account — AI Recruiter Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{font-family:'Inter',sans-serif;background:#F8FBFF;color:#111827;line-height:1.6;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+a{text-decoration:none;color:inherit}
+button{font-family:'Inter',sans-serif;cursor:pointer;border:none;outline:none}
+
+.bg-glow{position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(560px circle at 12% 8%, rgba(37,99,235,.10), transparent 60%),
+  radial-gradient(620px circle at 88% 92%, rgba(96,165,250,.14), transparent 60%)}
+
+.wrap{width:100%;max-width:400px}
+.logo{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:18px;color:#0F172A;margin-bottom:28px}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,#2563EB,#60A5FA);border-radius:9px;display:flex;align-items:center;justify-content:center}
+.logo-icon i{color:#fff;font-size:17px}
+
+.card{background:#fff;border:1px solid #E5E7EB;border-radius:18px;padding:32px;box-shadow:0 12px 40px rgba(15,23,42,.06)}
+.card h1{font-size:22px;font-weight:800;letter-spacing:-.4px;color:#0F172A;margin-bottom:6px}
+.card p.sub{font-size:14px;color:#6B7280;margin-bottom:24px}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px}
+.input-wrap{position:relative}
+.input-wrap i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#9CA3AF;font-size:16px}
+.input-wrap input{width:100%;padding:10px 14px 10px 38px;border:1.5px solid #E5E7EB;border-radius:10px;font-size:14px;font-family:'Inter',sans-serif;color:#111827;transition:border-color .15s,box-shadow .15s}
+.input-wrap input:focus{outline:none;border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.toggle-pw{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#9CA3AF;font-size:16px;background:none;padding:2px}
+.hint{font-size:12px;color:#9CA3AF;margin-top:5px}
+
+.btn-primary-lg{width:100%;background:#2563EB;color:#fff;font-size:15px;font-weight:600;padding:12px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,transform .15s;margin-top:6px}
+.btn-primary-lg:hover{background:#1D4ED8;transform:translateY(-1px)}
+.btn-primary-lg:disabled{opacity:.65;cursor:not-allowed;transform:none}
+
+.error-box{display:none;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;font-size:13px;font-weight:500;padding:10px 12px;border-radius:9px;margin-bottom:16px;align-items:center;gap:7px}
+.error-box.show{display:flex}
+
+.foot{text-align:center;margin-top:22px;font-size:13.5px;color:#6B7280}
+.foot a{color:#2563EB;font-weight:600}
+.foot a:hover{text-decoration:underline}
+
+.badge-row{display:flex;justify-content:center;margin-top:20px}
+.hackathon-badge{background:#EFF6FF;color:#2563EB;font-size:11px;font-weight:700;padding:5px 11px;border-radius:100px;border:1px solid #DBEAFE;display:flex;align-items:center;gap:5px}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="wrap">
+  <div class="logo"><div class="logo-icon"><i class="ti ti-brain" aria-hidden="true"></i></div> AI Recruiter Pro</div>
+
+  <div class="card">
+    <h1>Create your account</h1>
+    <p class="sub">Get started with intelligent candidate ranking</p>
+
+    <div class="error-box" id="errorBox"><i class="ti ti-alert-circle"></i> <span id="errorText"></span></div>
+
+    <form id="registerForm" autocomplete="on">
+      <div class="field">
+        <label for="name">Full name</label>
+        <div class="input-wrap">
+          <i class="ti ti-user" aria-hidden="true"></i>
+          <input type="text" id="name" name="name" placeholder="Jane Doe" required autocomplete="name"/>
+        </div>
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <div class="input-wrap">
+          <i class="ti ti-mail" aria-hidden="true"></i>
+          <input type="email" id="email" name="email" placeholder="you@company.com" required autocomplete="email"/>
+        </div>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <i class="ti ti-lock" aria-hidden="true"></i>
+          <input type="password" id="password" name="password" placeholder="••••••••" required autocomplete="new-password" minlength="8"/>
+          <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password"><i class="ti ti-eye"></i></button>
+        </div>
+        <div class="hint">At least 8 characters</div>
+      </div>
+      <button type="submit" class="btn-primary-lg" id="submitBtn">
+        <i class="ti ti-user-plus" aria-hidden="true"></i> <span>Create account</span>
+      </button>
+    </form>
+
+    <div class="foot">Already have an account? <a href="/login">Sign in</a></div>
+  </div>
+
+  <div class="badge-row">
+    <div class="hackathon-badge"><i class="ti ti-rocket" aria-hidden="true"></i> India Data &amp; AI Challenge</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const t = localStorage.getItem('ir_token');
+  if (t) window.location.replace('/dashboard');
+})();
+
+const form = document.getElementById('registerForm');
+const errorBox = document.getElementById('errorBox');
+const errorText = document.getElementById('errorText');
+const submitBtn = document.getElementById('submitBtn');
+
+document.getElementById('togglePw').addEventListener('click', () => {
+  const pw = document.getElementById('password');
+  const icon = document.querySelector('#togglePw i');
+  const show = pw.type === 'password';
+  pw.type = show ? 'text' : 'password';
+  icon.className = show ? 'ti ti-eye-off' : 'ti ti-eye';
+});
+
+function showError(msg) {
+  errorText.textContent = msg;
+  errorBox.classList.add('show');
+}
+function hideError() { errorBox.classList.remove('show'); }
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  hideError();
+  submitBtn.disabled = true;
+  submitBtn.querySelector('span').textContent = 'Creating account…';
+
+  try {
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Registration failed');
+
+    localStorage.setItem('ir_token', data.token);
+    localStorage.setItem('ir_user', JSON.stringify(data.user));
+    window.location.href = '/dashboard';
+  } catch (err) {
+    showError(err.message || 'Something went wrong. Please try again.');
+    submitBtn.disabled = false;
+    submitBtn.querySelector('span').textContent = 'Create account';
+  }
+});
+</script>
+</body>
+</html>

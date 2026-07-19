@@ -1,0 +1,12 @@
+# AI Recruiter Pro — India Runs Data & AI Challenge
+# Install: pip install -r requirements.txt
+
+# FastAPI full-stack server
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+
+# Optional: read job_description.docx / redrob_signals_doc.docx
+python-docx>=1.1.0
+
+# Optional: YAML metadata template
+pyyaml>=6.0

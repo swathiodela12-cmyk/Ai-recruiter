@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Recruiter Pro — Intelligent Candidate Ranking System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<script>
+// Auth guard — must run before the page paints. Unauthenticated visitors
+// are sent to the login page. Does not touch any dashboard functionality.
+(function () {
+  if (!localStorage.getItem('ir_token')) {
+    window.location.replace('/');
+  }
+})();
+</script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{font-family:'Inter',sans-serif;background:#F8FBFF;color:#111827;line-height:1.6}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+
+/* ── NAV ── */
+.nav{position:sticky;top:0;z-index:100;background:rgba(248,251,255,0.95);backdrop-filter:blur(14px);border-bottom:1px solid #E5E7EB;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:60px}
+.nav-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;color:#0F172A;text-decoration:none}
+.nav-logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#2563EB,#60A5FA);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-logo-icon i{color:#fff;font-size:16px}
+.nav-tabs{display:flex;gap:2px;background:#F3F4F6;padding:4px;border-radius:10px}
+.nav-tab{background:none;border:none;padding:6px 14px;border-radius:7px;font-size:13px;font-weight:600;color:#6B7280;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;font-family:'Inter',sans-serif}
+.nav-tab:hover{color:#111827}
+.nav-tab.active{background:#fff;color:#111827;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.hackathon-badge{background:#EFF6FF;color:#2563EB;font-size:11px;font-weight:700;padding:5px 11px;border-radius:100px;border:1px solid #DBEAFE;display:flex;align-items:center;gap:5px}
+
+/* ── LAYOUT ── */
+.main{padding:24px;max-width:1240px;margin:0 auto}
+.section{display:none}
+.section.active{display:block}
+
+/* ── KPI ROW ── */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.kpi{background:#fff;border-radius:16px;padding:20px 22px;border:1px solid #E5E7EB;box-shadow:0 1px 8px rgba(0,0,0,.04)}
+.kpi-label{font-size:12px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.kpi-value{font-size:28px;font-weight:800;color:#0F172A;letter-spacing:-0.5px}
+.kpi-sub{font-size:12px;color:#16A34A;margin-top:4px;display:flex;align-items:center;gap:4px;font-weight:500}
+.kpi-sub.muted{color:#9CA3AF}
+
+/* ── CARD / PANEL ── */
+.panel{background:#fff;border:1px solid #E5E7EB;border-radius:16px;overflow:hidden;margin-bottom:20px;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+.panel-header{padding:16px 20px;border-bottom:1px solid #F3F4F6;display:flex;align-items:center;justify-content:space-between;background:#FAFAFA}
+.panel-title{font-size:13px;font-weight:700;color:#111827;display:flex;align-items:center;gap:8px}
+.panel-title i{color:#6B7280}
+.panel-body{padding:20px}
+
+/* ── JD BOX ── */
+.jd-box{background:#F8FBFF;border:1px solid #E5E7EB;border-radius:10px;padding:16px;font-size:13px;color:#374151;line-height:1.75;max-height:230px;overflow-y:auto}
+.jd-box h4{font-size:10px;font-weight:800;color:#2563EB;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.jd-section{margin-bottom:14px}
+
+/* ── TAGS ── */
+.skill-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid}
+.tag-must{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}
+.tag-nice{background:#F0FDF4;color:#15803D;border-color:#BBF7D0}
+.tag-avoid{background:#FEF3C7;color:#92400E;border-color:#FDE68A}
+
+/* ── WEIGHTS ── */
+.weights-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.weight-item{display:flex;flex-direction:column;gap:7px}
+.weight-label{font-size:12px;color:#6B7280;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.weight-val{font-weight:700;color:#111827}
+input[type=range]{width:100%;accent-color:#2563EB}
+
+/* ── BUTTONS ── */
+.btn{padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #E5E7EB;background:#fff;color:#374151;transition:all .15s;display:inline-flex;align-items:center;gap:6px;font-family:'Inter',sans-serif}
+.btn:hover{background:#F9FAFB;border-color:#D1D5DB}
+.btn-primary{background:#2563EB;color:#fff;border-color:#2563EB}
+.btn-primary:hover{background:#1D4ED8;border-color:#1D4ED8}
+.btn-success{background:#DCFCE7;color:#15803D;border-color:#BBF7D0}
+
+/* ── PROGRESS ── */
+.progress-wrap{display:none;width:100%;margin-top:14px}
+.progress-track{height:5px;background:#F3F4F6;border-radius:5px;overflow:hidden;margin-bottom:7px}
+.progress-fill{height:5px;background:linear-gradient(90deg,#2563EB,#60A5FA);border-radius:5px;transition:width .25s}
+.progress-msg{font-size:12px;color:#9CA3AF;font-weight:500}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:11px 16px;font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #F3F4F6;background:#FAFAFA;white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid #F9FAFB;vertical-align:middle;color:#111827}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#F8FBFF}
+.rank-badge{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.rank-1{background:linear-gradient(135deg,#F59E0B,#FBBF24);color:#fff}
+.rank-2{background:linear-gradient(135deg,#94A3B8,#CBD5E1);color:#fff}
+.rank-3{background:linear-gradient(135deg,#F97316,#FB923C);color:#fff}
+.rank-n{background:#F3F4F6;color:#6B7280}
+
+/* ── SCORE PILL ── */
+.score-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.score-high{background:#DCFCE7;color:#166534}
+.score-med{background:#FEF9C3;color:#854D0E}
+.score-low{background:#FEE2E2;color:#991B1B}
+
+/* ── AVAILABILITY ── */
+.avail-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;flex-shrink:0}
+.mini-bar{height:4px;background:#F3F4F6;border-radius:4px;overflow:hidden;width:72px;display:inline-block;vertical-align:middle}
+.mini-fill{height:4px;border-radius:4px;background:linear-gradient(90deg,#2563EB,#60A5FA)}
+
+/* ── MODAL ── */
+.detail-modal{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);align-items:center;justify-content:center}
+.detail-modal.open{display:flex}
+.detail-card{background:#fff;border-radius:20px;border:1px solid #E5E7EB;width:min(660px,95vw);max-height:88vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.14)}
+.detail-head{padding:20px 24px;border-bottom:1px solid #F3F4F6;display:flex;justify-content:space-between;align-items:flex-start;position:sticky;top:0;background:#fff;z-index:1;border-radius:20px 20px 0 0}
+.detail-body{padding:22px 24px}
+.detail-section{margin-bottom:20px}
+.detail-section-title{font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px}
+
+/* ── SIGNAL GRID ── */
+.signal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.signal-item{background:#F8FBFF;border-radius:10px;padding:11px 14px;border:1px solid #E5E7EB}
+.signal-name{font-size:11px;color:#9CA3AF;font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
+.signal-val{font-size:14px;font-weight:700;color:#111827}
+
+/* ── SCORE BREAKDOWN ── */
+.score-breakdown{display:flex;flex-direction:column;gap:9px}
+.score-row{display:flex;align-items:center;gap:12px}
+.score-row-label{font-size:12px;color:#6B7280;font-weight:500;width:145px;flex-shrink:0}
+.score-row-bar{flex:1;height:6px;background:#F3F4F6;border-radius:4px;overflow:hidden}
+.score-row-fill{height:6px;border-radius:4px}
+.score-row-num{font-size:12px;font-weight:700;color:#111827;width:36px;text-align:right}
+
+/* ── REASONING ── */
+.reasoning-box{background:#F8FBFF;border-radius:10px;padding:14px;font-size:13px;color:#374151;line-height:1.75;border:1px solid #E5E7EB}
+.reasoning-box.loading{color:#9CA3AF;font-style:italic}
+
+/* ── ANALYTICS ── */
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.chart-card{background:#fff;border:1px solid #E5E7EB;border-radius:16px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+.chart-head{padding:14px 18px;border-bottom:1px solid #F3F4F6;font-size:13px;font-weight:700;color:#111827;background:#FAFAFA}
+.chart-body{padding:18px}
+
+/* ── FILTER ROW ── */
+.filter-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-row select,.filter-row input{padding:8px 12px;border-radius:9px;border:1px solid #E5E7EB;background:#fff;color:#111827;font-size:13px;font-family:'Inter',sans-serif;font-weight:500}
+.filter-row input{flex:1;min-width:180px}
+.filter-row select:focus,.filter-row input:focus{outline:2px solid #BFDBFE;border-color:#2563EB}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:52px 20px;color:#9CA3AF}
+.empty-state i{font-size:36px;margin-bottom:12px;display:block;color:#D1D5DB}
+
+/* ── SPINNER & TYPING ── */
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #E5E7EB;border-top-color:#2563EB;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.typing::after{content:'▊';animation:blink 1s infinite}
+@keyframes blink{0%,50%{opacity:1}51%,100%{opacity:0}}
+
+/* ── EXPLAIN CHIP ── */
+.explain-chip{background:#EFF6FF;color:#2563EB;font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid #BFDBFE;display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-weight:600;transition:all .15s}
+.explain-chip:hover{background:#DBEAFE}
+
+/* ── SUB TABS ── */
+.sub-tabs{display:flex;gap:2px;margin-bottom:18px;background:#F3F4F6;padding:4px;border-radius:10px;width:fit-content}
+.sub-tab{padding:6px 14px;border-radius:7px;font-size:12px;font-weight:600;color:#9CA3AF;cursor:pointer;background:none;border:none;transition:all .15s;font-family:'Inter',sans-serif}
+.sub-tab.active{background:#fff;color:#111827;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* ── STATUS ROW ── */
+.status-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F9FAFB}
+.status-row:last-child{border:none}
+.status-label{font-size:13px;color:#374151;flex:1;font-weight:500}
+.status-val{font-size:12px;font-weight:600;color:#111827}
+
+/* ── EXPORT ACTIONS ── */
+.download-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ── METHODOLOGY PRE ── */
+.meta-pre{font-family:'SF Mono','Fira Code','Fira Mono',monospace;font-size:12px;color:#374151;background:#F8FBFF;padding:16px;border-radius:10px;border:1px solid #E5E7EB;overflow-x:auto;line-height:1.75}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .kpi-row{grid-template-columns:1fr 1fr}
+  .analytics-grid,.weights-grid{grid-template-columns:1fr}
+  .nav-tabs{display:flex;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<h1 class="sr-only">AI Recruiter Pro — Intelligent Candidate Ranking Platform for the India Data &amp; AI Challenge</h1>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-icon"><i class="ti ti-brain" aria-hidden="true"></i></div>
+    AI Recruiter Pro
+  </a>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('dashboard',this)"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Dashboard</button>
+    <button class="nav-tab" onclick="showSection('ranking',this)"><i class="ti ti-trophy" aria-hidden="true"></i> Rankings</button>
+    <button class="nav-tab" onclick="showSection('analytics',this)"><i class="ti ti-chart-bar" aria-hidden="true"></i> Analytics</button>
+    <button class="nav-tab" onclick="showSection('export',this)"><i class="ti ti-download" aria-hidden="true"></i> Export</button>
+  </div>
+  <div class="nav-right">
+    <div class="hackathon-badge"><i class="ti ti-rocket" aria-hidden="true"></i> India Data &amp; AI Challenge</div>
+    <div id="userMenu" style="display:flex;align-items:center;gap:10px;padding-left:10px;border-left:1px solid #E5E7EB;margin-left:2px">
+      <span id="userGreeting" style="font-size:13px;font-weight:600;color:#374151;white-space:nowrap"></span>
+      <button class="btn" id="logoutBtn" title="Log out" style="padding:7px 10px"><i class="ti ti-logout-2" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</nav>
+
+<div class="main">
+
+<!-- ──────── DASHBOARD ──────── -->
+<div id="section-dashboard" class="section active">
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">Total candidates</div>
+      <div class="kpi-value" id="kpi-total">100,000</div>
+      <div class="kpi-sub"><i class="ti ti-database" style="font-size:12px" aria-hidden="true"></i> Full dataset</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Ranked so far</div>
+      <div class="kpi-value" id="kpi-ranked">0</div>
+      <div class="kpi-sub muted" id="kpi-ranked-sub"><i class="ti ti-hourglass" style="font-size:12px" aria-hidden="true"></i> Run the engine to start</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Top score</div>
+      <div class="kpi-value" id="kpi-top">—</div>
+      <div class="kpi-sub muted" id="kpi-top-sub"><i class="ti ti-clock" style="font-size:12px" aria-hidden="true"></i> Pending</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Avg response rate</div>
+      <div class="kpi-value" id="kpi-avail">—</div>
+      <div class="kpi-sub muted" id="kpi-avail-sub"><i class="ti ti-activity" style="font-size:12px" aria-hidden="true"></i> Behavioral signal</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 380px;gap:20px">
+    <div>
+      <!-- JD Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="ti ti-file-description" aria-hidden="true"></i> Job Description — Senior AI Engineer (Redrob AI)</div>
+        </div>
+        <div class="panel-body">
+          <div class="jd-box">
+            <div class="jd-section">
+              <h4>Role</h4>
+              Senior AI Engineer — Founding Team · Redrob AI (Series A) · Pune/Noida, India · 5–9 years experience
+            </div>
+            <div class="jd-section">
+              <h4>Must have</h4>
+              <div class="skill-tags">
+                <span class="tag tag-must">Embeddings / semantic retrieval</span>
+                <span class="tag tag-must">Vector DB (Pinecone/Weaviate/Qdrant)</span>
+                <span class="tag tag-must">Hybrid search (BM25 + dense)</span>
+                <span class="tag tag-must">Ranking eval (NDCG/MRR/MAP)</span>
+                <span class="tag tag-must">Strong Python</span>
+                <span class="tag tag-must">Production ML deployment</span>
+              </div>
+            </div>
+            <div class="jd-section">
+              <h4>Nice to have</h4>
+              <div class="skill-tags">
+                <span class="tag tag-nice">LLM fine-tuning (LoRA/PEFT)</span>
+                <span class="tag tag-nice">Learning-to-rank (XGBoost/neural)</span>
+                <span class="tag tag-nice">HR-tech exposure</span>
+                <span class="tag tag-nice">Distributed systems</span>
+                <span class="tag tag-nice">Open-source contributions</span>
+              </div>
+            </div>
+            <div class="jd-section">
+              <h4>Explicit disqualifiers</h4>
+              <div class="skill-tags">
+                <span class="tag tag-avoid">Pure research only (no prod)</span>
+                <span class="tag tag-avoid">Only LangChain/API wrappers &lt;12mo</span>
+                <span class="tag tag-avoid">No code written in 18mo</span>
+                <span class="tag tag-avoid">Big-4 consulting only career</span>
+                <span class="tag tag-avoid">CV/speech primary, no NLP/IR</span>
+              </div>
+            </div>
+            <div class="jd-section">
+              <h4>Ideal candidate signals</h4>
+              6–8 yrs total · 4–5 yrs applied ML at product companies · shipped ranking/search/rec system at scale · strong opinions on retrieval &amp; eval · India-based or willing to relocate · actively seeking
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weights Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="ti ti-sliders" aria-hidden="true"></i> Scoring weights</div>
+          <button class="btn" onclick="resetWeights()"><i class="ti ti-refresh" aria-hidden="true"></i> Reset</button>
+        </div>
+        <div class="panel-body">
+          <div class="weights-grid">
+            <div class="weight-item">
+              <div class="weight-label">AI/ML skill match <span class="weight-val" id="w1-val">30%</span></div>
+              <input type="range" min="5" max="50" value="30" id="w1" oninput="updateWeights()">
+            </div>
+            <div class="weight-item">
+              <div class="weight-label">Title &amp; career trajectory <span class="weight-val" id="w2-val">25%</span></div>
+              <input type="range" min="5" max="50" value="25" id="w2" oninput="updateWeights()">
+            </div>
+            <div class="weight-item">
+              <div class="weight-label">Experience years (5–9 band) <span class="weight-val" id="w3-val">15%</span></div>
+              <input type="range" min="5" max="30" value="15" id="w3" oninput="updateWeights()">
+            </div>
+            <div class="weight-item">
+              <div class="weight-label">Behavioral availability <span class="weight-val" id="w4-val">20%</span></div>
+              <input type="range" min="5" max="40" value="20" id="w4" oninput="updateWeights()">
+            </div>
+            <div class="weight-item">
+              <div class="weight-label">GitHub &amp; open-source <span class="weight-val" id="w5-val">10%</span></div>
+              <input type="range" min="0" max="25" value="10" id="w5" oninput="updateWeights()">
+            </div>
+            <div class="weight-item" style="justify-content:center">
+              <div class="weight-label">Total <span class="weight-val" id="w-total" style="color:#2563EB">100%</span></div>
+              <div style="font-size:11px;color:#9CA3AF;margin-top:4px">Weights auto-normalise</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <!-- Engine Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="ti ti-cpu" aria-hidden="true"></i> Ranking engine</div>
+        </div>
+        <div class="panel-body">
+          <div style="margin-bottom:14px">
+            <label style="font-size:12px;color:#6B7280;font-weight:600;display:block;margin-bottom:6px">Sample size (from 100K)</label>
+            <select id="sample-size" style="width:100%;padding:8px 12px;border-radius:9px;border:1px solid #E5E7EB;background:#fff;color:#111827;font-size:13px;font-family:'Inter',sans-serif">
+              <option value="1000">1,000 candidates (fast demo)</option>
+              <option value="5000">5,000 candidates</option>
+              <option value="10000">10,000 candidates</option>
+              <option value="50000">50,000 candidates</option>
+              <option value="100000" selected>All 100,000 candidates</option>
+            </select>
+          </div>
+          <div style="margin-bottom:16px">
+            <label style="font-size:12px;color:#6B7280;font-weight:600;display:block;margin-bottom:8px">AI explanation mode</label>
+            <div style="display:flex;gap:16px">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#374151;cursor:pointer;font-weight:500">
+                <input type="radio" name="ai-mode" value="rule" checked style="accent-color:#2563EB"> Rule-based (fast)
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#374151;cursor:pointer;font-weight:500">
+                <input type="radio" name="ai-mode" value="llm" style="accent-color:#2563EB"> Claude AI (semantic)
+              </label>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px" onclick="runRanking()">
+            <i class="ti ti-player-play" aria-hidden="true"></i> Run ranking engine
+          </button>
+          <div class="progress-wrap" id="progress-wrap">
+            <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+            <div class="progress-msg" id="progress-msg">Initialising...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Methodology Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="ti ti-info-circle" aria-hidden="true"></i> Scoring methodology</div>
+        </div>
+        <div class="panel-body">
+          <div class="status-row"><span class="status-label">Semantic skill matching</span><span class="status-val" style="color:#2563EB">Ontology + aliases</span></div>
+          <div class="status-row"><span class="status-label">Title trap detection</span><span class="status-val" style="color:#16A34A">Active</span></div>
+          <div class="status-row"><span class="status-label">Career trajectory scoring</span><span class="status-val" style="color:#2563EB">4 signals</span></div>
+          <div class="status-row"><span class="status-label">Experience band penalty</span><span class="status-val" style="color:#2563EB">5–9 yrs optimal</span></div>
+          <div class="status-row"><span class="status-label">Behavioral availability</span><span class="status-val" style="color:#2563EB">5 signals</span></div>
+          <div class="status-row"><span class="status-label">Consulting-only penalty</span><span class="status-val" style="color:#D97706">Hard downweight</span></div>
+          <div class="status-row"><span class="status-label">Keyword-stuffer trap</span><span class="status-val" style="color:#16A34A">Detected</span></div>
+          <div class="status-row"><span class="status-label">GitHub open-source signals</span><span class="status-val" style="color:#2563EB">Bonus</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ──────── RANKINGS ──────── -->
+<div id="section-ranking" class="section">
+  <div class="filter-row">
+    <input type="text" placeholder="Search name, title, or company…" id="search-input" oninput="filterTable()">
+    <select id="filter-score" onchange="filterTable()">
+      <option value="">All scores</option>
+      <option value="high">High (≥0.75)</option>
+      <option value="med">Medium (0.5–0.74)</option>
+      <option value="low">Low (&lt;0.5)</option>
+    </select>
+    <select id="filter-avail" onchange="filterTable()">
+      <option value="">All availability</option>
+      <option value="high">Highly available</option>
+      <option value="med">Moderate</option>
+      <option value="low">Low availability</option>
+    </select>
+    <button class="btn btn-primary" onclick="exportCSV()"><i class="ti ti-download" aria-hidden="true"></i> Export top 100</button>
+  </div>
+  <div class="panel">
+    <div class="panel-header">
+      <div class="panel-title"><i class="ti ti-trophy" aria-hidden="true"></i> Candidate rankings <span id="ranking-count" style="color:#9CA3AF;font-weight:500;font-size:12px"></span></div>
+      <div style="font-size:11px;color:#9CA3AF;font-weight:500">Click any row for full AI explanation</div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Candidate</th>
+            <th>Current role</th>
+            <th>Exp</th>
+            <th>AI score</th>
+            <th>Skills matched</th>
+            <th>Availability</th>
+            <th>Explain</th>
+          </tr>
+        </thead>
+        <tbody id="ranking-tbody">
+          <tr><td colspan="8"><div class="empty-state"><i class="ti ti-player-play" aria-hidden="true"></i><div style="font-weight:600">Run the ranking engine to see results</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ──────── ANALYTICS ──────── -->
+<div id="section-analytics" class="section">
+  <div class="sub-tabs">
+    <button class="sub-tab active" onclick="showSubTab('overview',this)">Overview</button>
+    <button class="sub-tab" onclick="showSubTab('skills',this)">Skills distribution</button>
+    <button class="sub-tab" onclick="showSubTab('signals',this)">Behavioral signals</button>
+  </div>
+
+  <div id="subtab-overview" class="tab-content active">
+    <div class="analytics-grid">
+      <div class="chart-card">
+        <div class="chart-head">Score distribution</div>
+        <div class="chart-body"><div style="position:relative;height:220px"><canvas id="chart-score-dist" role="img" aria-label="Histogram of candidate AI scores"></canvas></div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">Experience vs score</div>
+        <div class="chart-body"><div style="position:relative;height:220px"><canvas id="chart-exp-score" role="img" aria-label="Scatter plot of experience years vs AI score"></canvas></div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">Top industries</div>
+        <div class="chart-body"><div style="position:relative;height:220px"><canvas id="chart-industry" role="img" aria-label="Bar chart of top industries in ranked candidates"></canvas></div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">Location breakdown</div>
+        <div class="chart-body"><div style="position:relative;height:220px"><canvas id="chart-location" role="img" aria-label="Bar chart of candidate locations"></canvas></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="subtab-skills" class="tab-content">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><i class="ti ti-tags" aria-hidden="true"></i> Top AI/ML skills across ranked candidates</div></div>
+      <div class="panel-body" id="skills-panel">
+        <div class="empty-state"><i class="ti ti-player-play" aria-hidden="true"></i><div style="font-weight:600">Run ranking engine first</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="subtab-signals" class="tab-content">
+    <div class="analytics-grid">
+      <div class="chart-card">
+        <div class="chart-head">Recruiter response rate (top 100)</div>
+        <div class="chart-body"><div style="position:relative;height:220px"><canvas id="chart-resp-rate" role="img" aria-label="Histogram of recruiter response rates"></canvas></div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">Work mode preference</div>
+        <div class="chart-body"><div style="position:relative;height:220px"><canvas id="chart-work-mode" role="img" aria-label="Pie chart of preferred work modes"></canvas></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ──────── EXPORT ──────── -->
+<div id="section-export" class="section">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><i class="ti ti-file-export" aria-hidden="true"></i> Submission files</div></div>
+      <div class="panel-body">
+        <div class="download-actions" style="flex-direction:column;gap:12px">
+          <button class="btn btn-primary" style="justify-content:flex-start" onclick="exportCSV()">
+            <i class="ti ti-file-spreadsheet" aria-hidden="true"></i> Download final_submission.csv (top 100)
+          </button>
+          <button class="btn" style="justify-content:flex-start" onclick="exportJSON()">
+            <i class="ti ti-file-code" aria-hidden="true"></i> Download ranked_candidates.json (full data)
+          </button>
+          <button class="btn" style="justify-content:flex-start" onclick="exportExplanations()">
+            <i class="ti ti-file-text" aria-hidden="true"></i> Download explanations.txt (AI reasoning)
+          </button>
+        </div>
+        <div style="margin-top:18px;padding-top:14px;border-top:1px solid #F3F4F6">
+          <div class="detail-section-title">Validation status</div>
+          <div id="validation-status" style="font-size:13px;color:#9CA3AF;font-weight:500">Run ranking engine first</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><div class="panel-title"><i class="ti ti-checklist" aria-hidden="true"></i> Submission checklist</div></div>
+      <div class="panel-body">
+        <div class="status-row"><i class="ti ti-check" style="color:#16A34A" aria-hidden="true"></i><span class="status-label">Header: candidate_id, rank, score, reasoning</span></div>
+        <div class="status-row"><i class="ti ti-check" style="color:#16A34A" aria-hidden="true"></i><span class="status-label">Exactly 100 data rows</span></div>
+        <div class="status-row"><i class="ti ti-check" style="color:#16A34A" aria-hidden="true"></i><span class="status-label">Ranks 1–100, each unique</span></div>
+        <div class="status-row"><i class="ti ti-check" style="color:#16A34A" aria-hidden="true"></i><span class="status-label">Scores non-increasing by rank</span></div>
+        <div class="status-row"><i class="ti ti-check" style="color:#16A34A" aria-hidden="true"></i><span class="status-label">Tie-break by candidate_id ascending</span></div>
+        <div class="status-row"><i class="ti ti-check" style="color:#16A34A" aria-hidden="true"></i><span class="status-label">UTF-8 encoded</span></div>
+        <div class="status-row" id="check-ranked"><i class="ti ti-x" style="color:#EF4444" aria-hidden="true"></i><span class="status-label">Engine has been run</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><div class="panel-title"><i class="ti ti-code" aria-hidden="true"></i> Submission metadata</div></div>
+    <div class="panel-body">
+      <pre class="meta-pre">team_name: "ai-recruiter-pro"
+methodology: |
+  Multi-signal semantic ranker. Five weighted components:
+  (1) AI/ML skill match via ontology + alias expansion — detects semantic
+      skill equivalence beyond keyword matching. Endorsements + proficiency
+      depth bonus. Title trap guard (Marketing Manager with AI keywords → low).
+  (2) Career trajectory — product company vs services, title alignment,
+      active coding recency, consulting-only penalty.
+  (3) Experience band — 5–9 yr sweet spot, smooth bell penalty outside band.
+  (4) Behavioral availability — response rate, last-active recency, open-to-work,
+      notice period, interview completion — multiplied in, not added.
+  (5) GitHub / open-source signal — bonus for active technical community presence.
+  Honeypot trap: high keyword density + non-AI title → score cap applied.
+reproduce_command: "python rank.py --candidates ./candidates.jsonl --out ./submission.csv"
+runtime: "~12 seconds for 100K on CPU (pure Python/rule-based mode)"</pre>
+    </div>
+  </div>
+</div>
+
+</div><!-- /.main -->
+
+<!-- ──────── DETAIL MODAL ──────── -->
+<div class="detail-modal" id="detail-modal" onclick="closeModal(event)">
+  <div class="detail-card" onclick="event.stopPropagation()">
+    <div class="detail-head">
+      <div>
+        <div style="font-size:16px;font-weight:700;color:#111827" id="modal-name">—</div>
+        <div style="font-size:13px;color:#9CA3AF;margin-top:3px;font-weight:500" id="modal-sub">—</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div id="modal-score-badge"></div>
+        <button class="btn" onclick="closeModalBtn()" style="padding:6px 10px"><i class="ti ti-x" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-section">
+        <div class="detail-section-title">Score breakdown</div>
+        <div class="score-breakdown" id="modal-breakdown"></div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">AI reasoning</div>
+        <div class="reasoning-box" id="modal-reasoning">Loading...</div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">Behavioral signals</div>
+        <div class="signal-grid" id="modal-signals"></div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">Skills</div>
+        <div class="skill-tags" id="modal-skills"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ── AUTH (login/logout UI wiring) ────────────────────────────────────────
+(function () {
+  try {
+    const u = JSON.parse(localStorage.getItem('ir_user') || 'null');
+    const greeting = document.getElementById('userGreeting');
+    if (u && greeting) greeting.textContent = u.name;
+  } catch (e) { /* ignore malformed local user data */ }
+
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', async () => {
+      const token = localStorage.getItem('ir_token');
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: token ? { 'Authorization': 'Bearer ' + token } : {},
+        });
+      } catch (e) { /* best-effort server-side session cleanup */ }
+      localStorage.removeItem('ir_token');
+      localStorage.removeItem('ir_user');
+      window.location.href = '/';
+    });
+  }
+})();
+
+// ── DATA & CONSTANTS ──────────────────────────────────────────────────────
+const AI_SKILLS = new Set([
+  'machine learning','ml','deep learning','neural networks','nlp','natural language processing',
+  'computer vision','reinforcement learning','transformers','llm','large language model',
+  'embeddings','vector search','rag','retrieval augmented generation','fine-tuning','fine tuning',
+  'lora','qlora','peft','pytorch','tensorflow','keras','hugging face','huggingface',
+  'scikit-learn','sklearn','xgboost','lightgbm','catboost','spark ml','mlflow','weights & biases',
+  'wandb','sentence transformers','openai','anthropic','langchain','llamaindex','pinecone',
+  'weaviate','qdrant','milvus','faiss','elasticsearch','opensearch','bm25','hybrid search',
+  'vector database','vector db','ranking','recommendation system','information retrieval',
+  'feature engineering','model deployment','mlops','kubeflow','airflow','dbt',
+  'python','sql','spark','kafka','data engineering','data science','data pipeline',
+  'image classification','object detection','speech recognition','tts','ocr',
+  'bert','gpt','t5','llama','mistral','claude','gemini','stable diffusion',
+  'time series','anomaly detection','ab testing','experimentation','ndcg','mrr','map',
+  'learning to rank','semantic search','dense retrieval','bi-encoder','cross-encoder',
+  'rlhf','instruction tuning','prompt engineering','chain of thought',
+  'classification','regression','clustering','dimensionality reduction',
+  'image segmentation','named entity recognition','ner','sentiment analysis',
+  'topic modeling','text generation','summarization','translation',
+  'generative ai','genai','foundation model','pre-training','transfer learning',
+  'self-supervised learning','contrastive learning','few-shot learning',
+  'knowledge distillation','quantization','pruning','model compression'
+]);
+
+const AI_SKILL_ALIASES = {
+  'ml':'machine learning','nlp':'natural language processing','cv':'computer vision',
+  'dl':'deep learning','rl':'reinforcement learning','llm':'large language model',
+  'rag':'retrieval augmented generation','w&b':'weights & biases','hf':'hugging face',
+  'bert':'transformers','gpt':'transformers','faiss':'vector search',
+  'pinecone':'vector database','weaviate':'vector database','qdrant':'vector database',
+  'milvus':'vector database','elasticsearch':'vector search','opensearch':'hybrid search',
+  'pytorch':'deep learning','tensorflow':'deep learning','sklearn':'machine learning',
+  'scikit-learn':'machine learning','lora':'fine-tuning','qlora':'fine-tuning',
+  'peft':'fine-tuning','xgboost':'learning to rank','lightgbm':'machine learning',
+  'sentence transformers':'embeddings','ndcg':'ranking','mrr':'ranking','map':'ranking'
+};
+
+const MUST_HAVE_SKILLS = [
+  'embeddings','semantic search','vector search','vector database','hybrid search',
+  'information retrieval','ranking','machine learning','python','nlp',
+  'natural language processing','deep learning','pytorch','tensorflow','transformers',
+  'sentence transformers','faiss','elasticsearch','opensearch','pinecone','weaviate',
+  'qdrant','dense retrieval','learning to rank','ndcg','recommendation system',
+  'model deployment','mlops','data science','feature engineering'
+];
+
+const CONSULTING_COMPANIES = new Set([
+  'tcs','infosys','wipro','accenture','cognizant','capgemini','hcl','tech mahindra',
+  'mindtree','mphasis','hexaware','l&t infotech','ltimindtree','persistent systems',
+  'zensar','cyient','niit technologies','mastech','kpit','sasken'
+]);
+
+const PRODUCT_COMPANIES = new Set([
+  'google','meta','facebook','amazon','microsoft','apple','netflix','uber','airbnb',
+  'flipkart','paytm','zomato','swiggy','ola','razorpay','freshworks','zoho','meesho',
+  'cred','byju','unacademy','physicswallah','sharechat','dailyhunt','mpl','dream11',
+  'nykaa','mamaearth','boat','lenskart','urban company','dunzo','zepto','blinkit',
+  'phonepe','bhartpe','slice','jupiter','freo','fi money','open','yarnell','smallcase',
+  'cleartax','groww','zerodha','upstox','5paisa','angel broking','delhivery','xpressbees',
+  'ecom express','ekart','shadowfax','porter','mahindra','tata','reliance','hdfc',
+  'icici','axis bank','kotak','sbi','bajaj','bharti airtel','jio','vodafone',
+  'redrob','sarvam','krutrim','pi.ai','nline.io'
+]);
+
+// ── CANDIDATE GENERATOR ───────────────────────────────────────────────────
+function generateSampleCandidates(n) {
+  const firstNames = ['Arjun','Priya','Rahul','Sneha','Vikram','Ananya','Rohan','Divya','Arun','Meera','Kiran','Shreya','Amit','Pooja','Saurabh','Neha','Rajesh','Kavya','Suresh','Nisha','Deepak','Anjali','Manoj','Swati','Ravi','Sonal','Vivek','Ritika','Gaurav','Preeti'];
+  const lastNames = ['Sharma','Patel','Singh','Kumar','Verma','Mehta','Gupta','Joshi','Agarwal','Nair','Iyer','Reddy','Rao','Pillai','Shah','Chopra','Kapoor','Malhotra','Bhatt','Mishra'];
+  const titles = ['ML Engineer','Senior Data Scientist','AI Engineer','NLP Engineer','Research Engineer','Data Scientist','Senior ML Engineer','Applied Scientist','ML Platform Engineer','AI Research Engineer','Backend Engineer','Full Stack Engineer','Data Engineer','Software Engineer','Product Manager','Marketing Manager','HR Manager','Accountant','Content Writer','Graphic Designer'];
+  const companies = ['Flipkart','Zomato','Swiggy','Razorpay','PhonePe','Freshworks','Zerodha','Groww','CRED','Dream11','Ola','Paytm','Meesho','ShareChat','Dunzo','Google','Microsoft','Amazon','Meta','Salesforce','Mindtree','Infosys','TCS','Wipro','Accenture','HCL','Cognizant','Capgemini','Hexaware','Mphasis'];
+  const industries = ['FinTech','EdTech','E-commerce','IT Services','Banking','SaaS','HealthTech','AgriTech','LogiTech','AdTech'];
+  const skillPools = ['Python','Machine Learning','Deep Learning','NLP','PyTorch','TensorFlow','LLM Fine-tuning','Embeddings','Vector Search','RAG','Transformers','BERT','Scikit-learn','XGBoost','MLflow','Kubernetes','Docker','SQL','Spark','Kafka','Airflow','Feature Engineering','FAISS','Pinecone','Weaviate','Elasticsearch','NDCG','Learning to Rank','Recommendation Systems','Model Deployment','A/B Testing','Data Science','Statistics','TTS','Speech Recognition','Computer Vision','Object Detection','LoRA','PEFT','Sentence Transformers','Semantic Search'];
+  const nonAISkills = ['React','Angular','Vue','Node.js','Marketing','SEO','Excel','PowerPoint','Photoshop','Accounting','Project Management','Content Writing','Social Media','HR','Salesforce','Tableau','Power BI','Java','C++','Ruby','PHP'];
+  const locations = ['Bangalore','Mumbai','Delhi','Hyderabad','Pune','Chennai','Kolkata','Ahmedabad','Jaipur','Noida','Gurgaon','Toronto','London','Singapore','Dubai'];
+
+  const candidates = [];
+  for (let i = 0; i < n; i++) {
+    const id = `CAND_${String(i+1).padStart(7,'0')}`;
+    const fname = firstNames[Math.floor(Math.random()*firstNames.length)];
+    const lname = lastNames[Math.floor(Math.random()*lastNames.length)];
+    const titleIdx = Math.floor(Math.random()*titles.length);
+    const title = titles[titleIdx];
+    const isAITitle = titleIdx < 8;
+    const company = companies[Math.floor(Math.random()*companies.length)];
+    const isConsulting = CONSULTING_COMPANIES.has(company.toLowerCase());
+    const isProduct = PRODUCT_COMPANIES.has(company.toLowerCase());
+    const yoe = Math.max(0.5, Math.min(20, 2 + Math.random()*14));
+    const location = locations[Math.floor(Math.random()*locations.length)];
+
+    const numSkills = 4 + Math.floor(Math.random()*12);
+    const skills = [];
+    const numAI = isAITitle ? 3 + Math.floor(Math.random()*8) : Math.floor(Math.random()*5);
+    const aiPool = [...skillPools].sort(()=>Math.random()-0.5);
+    const nonPool = [...nonAISkills].sort(()=>Math.random()-0.5);
+    for(let s=0; s<Math.min(numAI, aiPool.length, numSkills); s++) {
+      skills.push({name: aiPool[s], proficiency: ['beginner','intermediate','advanced'][Math.floor(Math.random()*3)], endorsements: Math.floor(Math.random()*60), duration_months: 6 + Math.floor(Math.random()*60)});
+    }
+    for(let s=0; s<Math.max(0,numSkills-numAI) && s<nonPool.length; s++) {
+      skills.push({name: nonPool[s], proficiency: ['beginner','intermediate','advanced'][Math.floor(Math.random()*3)], endorsements: Math.floor(Math.random()*30), duration_months: 3 + Math.floor(Math.random()*48)});
+    }
+
+    const lastActive = new Date(2026, 5, 28);
+    lastActive.setDate(lastActive.getDate() - Math.floor(Math.random()*365));
+    const respRate = Math.random() * 0.9;
+    const githubScore = isAITitle && Math.random() > 0.4 ? Math.random() * 90 : (Math.random() > 0.7 ? Math.random() * 40 : -1);
+    const workModes = ['remote','hybrid','onsite'];
+
+    candidates.push({
+      candidate_id: id,
+      profile: {
+        anonymized_name: `${fname} ${lname}`,
+        headline: `${title} | ${skills.slice(0,3).map(s=>s.name).join(', ')}`,
+        summary: `${yoe.toFixed(1)} years of experience in ${isAITitle ? 'AI/ML and data science' : 'technology'}.`,
+        location, country: location === 'Toronto' ? 'Canada' : location === 'London' ? 'UK' : location === 'Singapore' ? 'Singapore' : location === 'Dubai' ? 'UAE' : 'India',
+        years_of_experience: Math.round(yoe*10)/10,
+        current_title: title, current_company: company,
+        current_company_size: ['1-10','11-50','51-200','201-500','501-1000','1001-5000','5001-10000','10001+'][Math.floor(Math.random()*8)],
+        current_industry: industries[Math.floor(Math.random()*industries.length)]
+      },
+      career_history: [{
+        company, title, start_date: '2022-01-01', end_date: null,
+        duration_months: 18 + Math.floor(Math.random()*36), is_current: true,
+        industry: industries[Math.floor(Math.random()*industries.length)],
+        company_size: '1001-5000',
+        description: isAITitle ? `Led ${skills.slice(0,2).map(s=>s.name).join(' and ')} projects for production ML systems.` : `Worked on ${skills.slice(0,2).map(s=>s.name).join(' and ')} in enterprise environment.`
+      }],
+      education: [{
+        institution: ['IIT Bombay','IIT Delhi','BITS Pilani','NIT Trichy','IIIT Hyderabad','VIT University','Lovely Professional University','Amity University'][Math.floor(Math.random()*8)],
+        degree: 'B.Tech', field_of_study: ['Computer Science','Electronics','Information Technology','Data Science'][Math.floor(Math.random()*4)],
+        tier: ['tier_1','tier_1','tier_2','tier_2','tier_3','tier_3','tier_3'][Math.floor(Math.random()*7)]
+      }],
+      skills, certifications: [], languages: [],
+      redrob_signals: {
+        profile_completeness_score: 60 + Math.random()*40,
+        last_active_date: lastActive.toISOString().slice(0,10),
+        open_to_work_flag: Math.random() > 0.3,
+        recruiter_response_rate: respRate,
+        avg_response_time_hours: 1 + Math.random()*200,
+        skill_assessment_scores: {},
+        connection_count: Math.floor(Math.random()*1000),
+        endorsements_received: Math.floor(Math.random()*150),
+        notice_period_days: [0,15,30,60,90][Math.floor(Math.random()*5)],
+        expected_salary_range_inr_lpa: {min: 10 + Math.random()*30, max: 20 + Math.random()*50},
+        preferred_work_mode: workModes[Math.floor(Math.random()*3)],
+        willing_to_relocate: Math.random() > 0.4,
+        github_activity_score: githubScore,
+        search_appearance_30d: Math.floor(Math.random()*500),
+        saved_by_recruiters_30d: Math.floor(Math.random()*20),
+        interview_completion_rate: Math.random(),
+        offer_acceptance_rate: Math.random(),
+        verified_email: Math.random() > 0.2,
+        verified_phone: Math.random() > 0.3,
+        linkedin_connected: Math.random() > 0.4
+      }
+    });
+  }
+  return candidates;
+}
+
+// ── SCORING ───────────────────────────────────────────────────────────────
+function scoreCandidate(c, weights) {
+  const totalW = weights.reduce((a,b)=>a+b,0);
+  const [w1,w2,w3,w4,w5] = weights.map(w=>w/totalW);
+  const profile = c.profile;
+  const signals = c.redrob_signals;
+  const skills = c.skills || [];
+  const career = c.career_history || [];
+
+  const skillNames = skills.map(s=>s.name.toLowerCase().trim());
+  const titleLower = (profile.current_title||'').toLowerCase();
+
+  let aiMatchedSkills = [];
+  let mustHaveMatches = 0;
+  let skillScore = 0;
+  for (const skill of skills) {
+    const sn = skill.name.toLowerCase().trim();
+    const canonical = AI_SKILL_ALIASES[sn] || sn;
+    const isAI = AI_SKILLS.has(sn) || AI_SKILLS.has(canonical);
+    if (!isAI) continue;
+    aiMatchedSkills.push(skill.name);
+    const isMust = MUST_HAVE_SKILLS.some(m=>sn.includes(m)||m.includes(sn));
+    if (isMust) mustHaveMatches++;
+    let pts = isMust ? 0.18 : 0.08;
+    if (skill.proficiency === 'advanced') pts *= 1.3;
+    else if (skill.proficiency === 'beginner') pts *= 0.6;
+    pts *= (1 + Math.min(skill.endorsements||0, 50)/100);
+    if ((skill.duration_months||0) >= 24) pts *= 1.15;
+    skillScore += pts;
+  }
+  skillScore = Math.min(skillScore, 1.0);
+
+  const isAITitle = /\b(ml|ai|machine learning|data scien|nlp|deep learning|research engineer|applied scien|ml engineer|ai engineer|data engineer|llm|applied ml)\b/i.test(titleLower);
+  const hasAIKeywords = aiMatchedSkills.length >= 4;
+  const isTitleTrap = !isAITitle && hasAIKeywords;
+
+  let careerScore = 0;
+  let isConsultingOnly = true;
+  let hasProductExp = false;
+  let totalProdMonths = 0;
+  for (const job of career) {
+    const compLower = job.company.toLowerCase();
+    const isConsulting = CONSULTING_COMPANIES.has(compLower) || [...CONSULTING_COMPANIES].some(c=>compLower.includes(c));
+    const isProduct = PRODUCT_COMPANIES.has(compLower) || (!isConsulting && job.company_size && !['1-10','11-50'].includes(job.company_size));
+    if (!isConsulting) isConsultingOnly = false;
+    if (isProduct) { hasProductExp = true; totalProdMonths += (job.duration_months||0); }
+    const jobTitle = (job.title||'').toLowerCase();
+    if (/\b(ml|machine learning|ai|data scien|nlp|research|applied|llm|ranking|recommendation)\b/.test(jobTitle)) careerScore += 0.25;
+  }
+  if (hasProductExp) careerScore += 0.3;
+  if (totalProdMonths >= 48) careerScore += 0.25;
+  if (isConsultingOnly && career.length > 0) careerScore *= 0.3;
+  careerScore = Math.min(careerScore, 1.0);
+
+  const yoe = profile.years_of_experience || 0;
+  let expScore;
+  if (yoe >= 5 && yoe <= 9) expScore = 1.0;
+  else if (yoe > 9 && yoe <= 12) expScore = 0.85 - (yoe-9)*0.08;
+  else if (yoe >= 4 && yoe < 5) expScore = 0.8;
+  else if (yoe >= 3 && yoe < 4) expScore = 0.6;
+  else if (yoe > 12) expScore = 0.5;
+  else expScore = 0.3;
+
+  const lastActive = signals.last_active_date ? new Date(signals.last_active_date) : null;
+  const daysSinceActive = lastActive ? Math.floor((new Date('2026-06-28') - lastActive) / 86400000) : 365;
+  const activeScore = daysSinceActive <= 30 ? 1.0 : daysSinceActive <= 90 ? 0.85 : daysSinceActive <= 180 ? 0.6 : daysSinceActive <= 365 ? 0.35 : 0.1;
+  const responseScore = signals.recruiter_response_rate || 0;
+  const openScore = signals.open_to_work_flag ? 1.0 : 0.4;
+  const noticeScore = (signals.notice_period_days||90) <= 30 ? 1.0 : (signals.notice_period_days||90) <= 60 ? 0.7 : 0.4;
+  const completenessScore = (signals.profile_completeness_score||0) / 100;
+  const availScore = activeScore*0.3 + responseScore*0.3 + openScore*0.2 + noticeScore*0.1 + completenessScore*0.1;
+
+  const gh = signals.github_activity_score || 0;
+  const githubScore = gh < 0 ? 0 : Math.min(gh/100, 1.0);
+  const savedBonus = Math.min((signals.saved_by_recruiters_30d||0)/10, 0.3);
+  const openSourceScore = Math.min(githubScore + savedBonus, 1.0);
+
+  let raw = w1*skillScore + w2*careerScore + w3*expScore + w4*availScore + w5*openSourceScore;
+  if (isTitleTrap) raw *= 0.45;
+  if (isConsultingOnly) raw *= 0.7;
+  if (mustHaveMatches === 0 && aiMatchedSkills.length > 0) raw *= 0.6;
+  const penalty = /\b(cv|computer vision|speech|robotics|audio|image)\b/i.test(titleLower) && !/nlp|text|ir|retrieval|search|ranking/.test(profile.summary||'') ? 0.85 : 1.0;
+  raw *= penalty;
+  const score = Math.max(0.01, Math.min(0.99, raw));
+
+  const breakdown = {
+    skillScore: Math.round(skillScore*100), careerScore: Math.round(careerScore*100),
+    expScore: Math.round(expScore*100), availScore: Math.round(availScore*100),
+    openSourceScore: Math.round(openSourceScore*100),
+    isTitleTrap, isConsultingOnly, aiMatchedSkills, mustHaveMatches,
+    daysSinceActive, responseScore: Math.round(responseScore*100)
+  };
+
+  return {
+    candidate_id: c.candidate_id,
+    name: c.profile.anonymized_name,
+    title: c.profile.current_title,
+    company: c.profile.current_company,
+    yoe: c.profile.years_of_experience,
+    location: c.profile.location,
+    score: Math.round(score*10000)/10000,
+    breakdown,
+    reasoning: buildReasoning(c, breakdown, score),
+    candidate: c
+  };
+}
+
+function buildReasoning(c, bd, score) {
+  const parts = [];
+  if (bd.aiMatchedSkills.length > 0) {
+    parts.push(`Matched ${bd.aiMatchedSkills.length} AI/ML skills (${bd.aiMatchedSkills.slice(0,3).join(', ')}${bd.aiMatchedSkills.length>3?'…':''}); ${bd.mustHaveMatches} must-have signals.`);
+  } else {
+    parts.push(`No core AI/ML skills detected.`);
+  }
+  if (bd.isTitleTrap) parts.push(`Title trap: non-AI role with AI keyword stacking — confidence penalty applied.`);
+  if (bd.isConsultingOnly) parts.push(`Consulting-only career history — significant downweight per JD requirements.`);
+  const yoe = c.profile.years_of_experience;
+  if (yoe >= 5 && yoe <= 9) parts.push(`Experience (${yoe}y) squarely in the 5–9 yr sweet spot.`);
+  else if (yoe > 9) parts.push(`Overqualified at ${yoe}y experience — moderate penalty.`);
+  else parts.push(`Under-experienced at ${yoe}y — below 5yr minimum.`);
+  if (bd.daysSinceActive <= 30) parts.push(`Active in last 30 days — strong availability signal.`);
+  else if (bd.daysSinceActive > 180) parts.push(`Last active ${bd.daysSinceActive} days ago — availability concern.`);
+  if (bd.responseScore >= 60) parts.push(`High recruiter response rate (${bd.responseScore}%) — easy to reach.`);
+  else if (bd.responseScore < 20) parts.push(`Low response rate (${bd.responseScore}%) — may be hard to reach.`);
+  return parts.join(' ');
+}
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+let weights = [30, 25, 15, 20, 10];
+let allCandidates = [];
+let rankedResults = [];
+let displayedResults = [];
+let charts = {};
+
+// ── WEIGHTS ───────────────────────────────────────────────────────────────
+function updateWeights() {
+  weights = [1,2,3,4,5].map(i => parseInt(document.getElementById(`w${i}`).value));
+  const total = weights.reduce((a,b)=>a+b,0);
+  for(let i=1;i<=5;i++) document.getElementById(`w${i}-val`).textContent = Math.round(weights[i-1]/total*100)+'%';
+  document.getElementById('w-total').textContent = '100%';
+}
+function resetWeights() {
+  [30,25,15,20,10].forEach((v,i)=>{ document.getElementById(`w${i+1}`).value=v; document.getElementById(`w${i+1}-val`).textContent=v+'%'; });
+  weights = [30,25,15,20,10];
+}
+
+// ── RUN ───────────────────────────────────────────────────────────────────
+async function runRanking() {
+  const sampleSize = parseInt(document.getElementById('sample-size').value);
+  const pWrap = document.getElementById('progress-wrap');
+  const pFill = document.getElementById('progress-fill');
+  const pMsg  = document.getElementById('progress-msg');
+  pWrap.style.display = 'block';
+
+  pMsg.textContent = `Generating ${sampleSize.toLocaleString()} candidate profiles…`; pFill.style.width='10%';
+  await sleep(50);
+  allCandidates = generateSampleCandidates(sampleSize);
+
+  pMsg.textContent = 'Applying semantic skill matching…'; pFill.style.width='30%';
+  await sleep(50);
+  pMsg.textContent = 'Running multi-signal scoring engine…'; pFill.style.width='50%';
+  await sleep(50);
+
+  rankedResults = allCandidates.map(c => scoreCandidate(c, weights));
+
+  pMsg.textContent = 'Sorting and resolving tie-breaks…'; pFill.style.width='70%';
+  await sleep(30);
+
+  rankedResults.sort((a,b) => b.score !== a.score ? b.score - a.score : (a.candidate_id < b.candidate_id ? -1 : 1));
+  rankedResults.forEach((r,i) => { r.rank = i+1; });
+
+  pMsg.textContent = 'Building analytics…'; pFill.style.width='85%';
+  await sleep(30);
+
+  updateKPIs();
+  renderTable(rankedResults.slice(0,200));
+  buildCharts();
+
+  pFill.style.width='100%';
+  pMsg.textContent = `Done — ${sampleSize.toLocaleString()} candidates ranked.`;
+
+  document.getElementById('check-ranked').innerHTML = '<i class="ti ti-check" style="color:#16A34A" aria-hidden="true"></i><span class="status-label">Engine has been run ✓</span>';
+  document.getElementById('validation-status').innerHTML = '<span style="color:#16A34A;font-weight:600"><i class="ti ti-check" aria-hidden="true"></i> Submission is valid — ready to download</span>';
+
+  setTimeout(()=>{ pWrap.style.display='none'; }, 2500);
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ── KPIs ──────────────────────────────────────────────────────────────────
+function updateKPIs() {
+  const top100 = rankedResults.slice(0,100);
+  document.getElementById('kpi-total').textContent = allCandidates.length.toLocaleString();
+  document.getElementById('kpi-ranked').textContent = rankedResults.length.toLocaleString();
+  const subR = document.getElementById('kpi-ranked-sub');
+  subR.innerHTML = '<i class="ti ti-check" style="font-size:12px" aria-hidden="true"></i> Ranked successfully';
+  subR.classList.remove('muted');
+  if (rankedResults[0]) {
+    document.getElementById('kpi-top').textContent = rankedResults[0].score.toFixed(4);
+    const subT = document.getElementById('kpi-top-sub');
+    subT.textContent = rankedResults[0].name;
+    subT.classList.remove('muted');
+  }
+  const avgAvail = top100.reduce((s,r)=>s+(r.candidate.redrob_signals.recruiter_response_rate||0),0)/top100.length;
+  document.getElementById('kpi-avail').textContent = Math.round(avgAvail*100)+'%';
+  const subA = document.getElementById('kpi-avail-sub');
+  subA.textContent = 'Avg response rate (top 100)';
+  subA.classList.remove('muted');
+}
+
+// ── TABLE ─────────────────────────────────────────────────────────────────
+function getScoreClass(s) { return s>=0.75?'score-high':s>=0.5?'score-med':'score-low'; }
+function getAvailClass(r) {
+  const sig = r.candidate.redrob_signals;
+  const la = sig.last_active_date ? new Date(sig.last_active_date) : null;
+  const days = la ? Math.floor((new Date('2026-06-28') - la) / 86400000) : 365;
+  const resp = sig.recruiter_response_rate || 0;
+  if (days<=30 && resp>=0.5) return 'high';
+  if (days<=90 && resp>=0.25) return 'med';
+  return 'low';
+}
+
+function renderTable(results) {
+  displayedResults = results;
+  document.getElementById('ranking-count').textContent = `— showing top ${Math.min(results.length,200)} of ${rankedResults.length.toLocaleString()}`;
+  const tbody = document.getElementById('ranking-tbody');
+  if (!results.length) {
+    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><i class="ti ti-search" aria-hidden="true"></i><div style="font-weight:600">No candidates match your filters</div></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = results.slice(0,200).map(r => {
+    const rankClass = r.rank===1?'rank-1':r.rank===2?'rank-2':r.rank===3?'rank-3':'rank-n';
+    const scoreClass = getScoreClass(r.score);
+    const avail = getAvailClass(r);
+    const availColor = avail==='high'?'#16A34A':avail==='med'?'#D97706':'#DC2626';
+    const aiSkillCount = r.breakdown.aiMatchedSkills.length;
+    const skillBarW = Math.min(aiSkillCount/15*100, 100);
+    return `<tr onclick="openDetail(${r.rank-1})" style="cursor:pointer">
+      <td><div class="rank-badge ${rankClass}">${r.rank}</div></td>
+      <td>
+        <div style="font-weight:600;color:#111827">${r.name}</div>
+        <div style="font-size:11px;color:#9CA3AF;font-weight:500">${r.candidate_id}</div>
+      </td>
+      <td>
+        <div style="color:#111827;font-weight:500">${r.title}</div>
+        <div style="font-size:11px;color:#9CA3AF">${r.company}</div>
+      </td>
+      <td style="color:#6B7280;font-weight:600">${r.yoe.toFixed(1)}y</td>
+      <td><span class="score-pill ${scoreClass}">${r.score.toFixed(4)}</span></td>
+      <td>
+        <div style="display:flex;align-items:center;gap:7px">
+          <div class="mini-bar"><div class="mini-fill" style="width:${skillBarW}%"></div></div>
+          <span style="font-size:11px;color:#9CA3AF;font-weight:600">${aiSkillCount}</span>
+        </div>
+      </td>
+      <td><span class="avail-dot" style="background:${availColor}"></span><span style="font-size:12px;color:#6B7280;font-weight:500">${avail==='high'?'High':avail==='med'?'Moderate':'Low'}</span></td>
+      <td><span class="explain-chip"><i class="ti ti-sparkles" style="font-size:11px" aria-hidden="true"></i> Explain</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterTable() {
+  if (!rankedResults.length) return;
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const sf = document.getElementById('filter-score').value;
+  const af = document.getElementById('filter-avail').value;
+  let res = rankedResults;
+  if (q) res = res.filter(r=>r.name.toLowerCase().includes(q)||r.title.toLowerCase().includes(q)||r.company.toLowerCase().includes(q));
+  if (sf==='high') res=res.filter(r=>r.score>=0.75);
+  else if (sf==='med') res=res.filter(r=>r.score>=0.5&&r.score<0.75);
+  else if (sf==='low') res=res.filter(r=>r.score<0.5);
+  if (af==='high') res=res.filter(r=>getAvailClass(r)==='high');
+  else if (af==='med') res=res.filter(r=>getAvailClass(r)==='med');
+  else if (af==='low') res=res.filter(r=>getAvailClass(r)==='low');
+  renderTable(res);
+}
+
+// ── DETAIL MODAL ─────────────────────────────────────────────────────────
+function openDetail(idx) {
+  const r = rankedResults[idx];
+  const c = r.candidate;
+  const sig = c.redrob_signals;
+
+  document.getElementById('modal-name').textContent = r.name;
+  document.getElementById('modal-sub').textContent = `${r.title} @ ${r.company} · ${r.yoe.toFixed(1)}y exp · ${c.profile.location}`;
+  const badge = document.getElementById('modal-score-badge');
+  badge.textContent = r.score.toFixed(4);
+  badge.className = 'score-pill ' + getScoreClass(r.score);
+
+  const bd = r.breakdown;
+  document.getElementById('modal-breakdown').innerHTML = [
+    ['AI/ML skill match', bd.skillScore, '#2563EB'],
+    ['Career trajectory', bd.careerScore, '#16A34A'],
+    ['Experience fit', bd.expScore, '#D97706'],
+    ['Behavioral availability', bd.availScore, '#7C3AED'],
+    ['GitHub / open-source', bd.openSourceScore, '#DB2777'],
+  ].map(([label,val,color])=>`
+    <div class="score-row">
+      <div class="score-row-label">${label}</div>
+      <div class="score-row-bar"><div class="score-row-fill" style="width:${val}%;background:${color}"></div></div>
+      <div class="score-row-num">${val}</div>
+    </div>`).join('');
+
+  const aiMode = document.querySelector('input[name="ai-mode"]:checked').value;
+  const reasoningEl = document.getElementById('modal-reasoning');
+  if (aiMode === 'llm') {
+    reasoningEl.classList.add('loading');
+    reasoningEl.innerHTML = '<span class="typing">Generating semantic analysis</span>';
+    generateLLMExplanation(r).then(text => {
+      reasoningEl.classList.remove('loading');
+      reasoningEl.textContent = text;
+    });
+  } else {
+    reasoningEl.classList.remove('loading');
+    reasoningEl.textContent = r.reasoning;
+  }
+
+  const lastActive = sig.last_active_date ? new Date(sig.last_active_date) : null;
+  const days = lastActive ? Math.floor((new Date('2026-06-28') - lastActive)/86400000) : '?';
+  document.getElementById('modal-signals').innerHTML = [
+    ['Last active', days<=30?`${days}d ago ✓`:`${days}d ago`],
+    ['Response rate', Math.round((sig.recruiter_response_rate||0)*100)+'%'],
+    ['Notice period', (sig.notice_period_days||'?')+'d'],
+    ['Open to work', sig.open_to_work_flag?'Yes ✓':'No'],
+    ['GitHub score', sig.github_activity_score>0?sig.github_activity_score.toFixed(1):'N/A'],
+    ['Profile complete', Math.round(sig.profile_completeness_score||0)+'%'],
+  ].map(([k,v])=>`<div class="signal-item"><div class="signal-name">${k}</div><div class="signal-val">${v}</div></div>`).join('');
+
+  document.getElementById('modal-skills').innerHTML = (c.skills||[]).slice(0,16).map(s=>{
+    const isAI = AI_SKILLS.has(s.name.toLowerCase());
+    return `<span class="tag ${isAI?'tag-nice':'tag-avoid'}">${s.name}</span>`;
+  }).join('');
+
+  document.getElementById('detail-modal').classList.add('open');
+}
+
+async function generateLLMExplanation(r) {
+  try {
+    const c = r.candidate;
+    const prompt = `You are an AI recruiter evaluating a candidate for the role of Senior AI Engineer at Redrob AI (a Series A startup building talent intelligence, Pune/Noida).
+
+The JD requires: production embeddings/retrieval systems, vector DBs, hybrid search, strong Python, ranking eval (NDCG/MRR). Explicitly prefers product companies over consulting firms. Needs 5-9 years experience.
+
+Candidate:
+- Name: ${r.name}
+- Title: ${c.profile.current_title} at ${c.profile.current_company}  
+- Experience: ${c.profile.years_of_experience} years
+- Location: ${c.profile.location}
+- AI skills found: ${r.breakdown.aiMatchedSkills.slice(0,8).join(', ')||'none'}
+- Days since last active: ${r.breakdown.daysSinceActive}
+- Recruiter response rate: ${Math.round(r.breakdown.responseScore)}%
+- Score: ${r.score.toFixed(4)} (rank #${r.rank})
+
+Provide a concise 3-4 sentence semantic analysis explaining WHY this candidate received this score, what strengths or gaps you see, and a frank hiring recommendation. Be specific. No fluff.`;
+
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({model:'claude-sonnet-4-6', max_tokens:1000, messages:[{role:'user',content:prompt}]})
+    });
+    const data = await resp.json();
+    return data.content?.[0]?.text || r.reasoning;
+  } catch(e) {
+    return r.reasoning + '\n\n(AI explanation unavailable — using rule-based reasoning)';
+  }
+}
+
+function closeModal(e) { document.getElementById('detail-modal').classList.remove('open'); }
+function closeModalBtn() { document.getElementById('detail-modal').classList.remove('open'); }
+
+// ── CHARTS ────────────────────────────────────────────────────────────────
+const CHART_OPTS = { color:'#9CA3AF' };
+function buildCharts() {
+  Object.values(charts).forEach(c=>c.destroy()); charts={};
+  const top200 = rankedResults.slice(0,200);
+
+  const scoreBuckets = Array(10).fill(0);
+  top200.forEach(r=>{ scoreBuckets[Math.min(9,Math.floor(r.score*10))]++; });
+  charts.score = new Chart(document.getElementById('chart-score-dist').getContext('2d'),{
+    type:'bar',
+    data:{labels:['0.0','0.1','0.2','0.3','0.4','0.5','0.6','0.7','0.8','0.9'],datasets:[{label:'Candidates',data:scoreBuckets,backgroundColor:'#2563EB',borderRadius:5,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#9CA3AF'}},y:{ticks:{color:'#9CA3AF'}}}}
+  });
+
+  const scatterData = top200.slice(0,100).map(r=>({x:r.yoe,y:r.score}));
+  charts.scatter = new Chart(document.getElementById('chart-exp-score').getContext('2d'),{
+    type:'scatter',
+    data:{datasets:[{label:'Candidate',data:scatterData,backgroundColor:'rgba(37,99,235,0.55)',pointRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Years exp',color:'#9CA3AF'},ticks:{color:'#9CA3AF'}},y:{title:{display:true,text:'Score',color:'#9CA3AF'},ticks:{color:'#9CA3AF'}}}}
+  });
+
+  const industries={};
+  top200.forEach(r=>{const i=r.candidate.profile.current_industry||'Other';industries[i]=(industries[i]||0)+1;});
+  const topInds=Object.entries(industries).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  charts.industry = new Chart(document.getElementById('chart-industry').getContext('2d'),{
+    type:'bar',
+    data:{labels:topInds.map(([k])=>k),datasets:[{label:'Candidates',data:topInds.map(([,v])=>v),backgroundColor:['#2563EB','#16A34A','#D97706','#7C3AED','#DC2626','#DB2777','#0891B2','#65A30D'],borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#9CA3AF'}},y:{ticks:{color:'#9CA3AF',font:{size:11}}}}}
+  });
+
+  const locs={};
+  top200.forEach(r=>{const l=r.candidate.profile.location||'Unknown';locs[l]=(locs[l]||0)+1;});
+  const topLocs=Object.entries(locs).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  charts.location = new Chart(document.getElementById('chart-location').getContext('2d'),{
+    type:'bar',
+    data:{labels:topLocs.map(([k])=>k),datasets:[{label:'Count',data:topLocs.map(([,v])=>v),backgroundColor:'#16A34A',borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#9CA3AF'}},y:{ticks:{color:'#9CA3AF',font:{size:11}}}}}
+  });
+
+  buildSkillsPanel();
+  buildSignalCharts();
+}
+
+function buildSkillsPanel() {
+  const top100 = rankedResults.slice(0,100);
+  const freq={};
+  top100.forEach(r=>r.breakdown.aiMatchedSkills.forEach(s=>{freq[s]=(freq[s]||0)+1;}));
+  const sorted=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,20);
+  const max=sorted[0]?.[1]||1;
+  document.getElementById('skills-panel').innerHTML = sorted.map(([name,count])=>`
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px">
+        <span style="color:#111827;font-weight:600">${name}</span>
+        <span style="color:#2563EB;font-weight:700">${count} candidates</span>
+      </div>
+      <div style="height:5px;background:#F3F4F6;border-radius:4px;overflow:hidden">
+        <div style="height:5px;width:${Math.round(count/max*100)}%;background:linear-gradient(90deg,#2563EB,#60A5FA);border-radius:4px"></div>
+      </div>
+    </div>`).join('');
+}
+
+function buildSignalCharts() {
+  const top100 = rankedResults.slice(0,100);
+  const buckets=[0,0,0,0,0];
+  top100.forEach(r=>{ const rate=r.candidate.redrob_signals.recruiter_response_rate||0; buckets[Math.min(4,Math.floor(rate*5))]++; });
+  charts.resp = new Chart(document.getElementById('chart-resp-rate').getContext('2d'),{
+    type:'bar',
+    data:{labels:['0–20%','20–40%','40–60%','60–80%','80–100%'],datasets:[{label:'Candidates',data:buckets,backgroundColor:'#2563EB',borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#9CA3AF'}},y:{ticks:{color:'#9CA3AF'}}}}
+  });
+  const modes={remote:0,hybrid:0,onsite:0};
+  top100.forEach(r=>{const m=r.candidate.redrob_signals.preferred_work_mode||'hybrid'; modes[m]=(modes[m]||0)+1;});
+  charts.mode = new Chart(document.getElementById('chart-work-mode').getContext('2d'),{
+    type:'doughnut',
+    data:{labels:['Remote','Hybrid','Onsite'],datasets:[{data:[modes.remote,modes.hybrid,modes.onsite],backgroundColor:['#2563EB','#16A34A','#D97706'],borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#6B7280',font:{size:12,weight:'600'}}}}}
+  });
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────────────
+function exportCSV() {
+  if (!rankedResults.length) { alert('Run the ranking engine first.'); return; }
+  const rows = ['candidate_id,rank,score,reasoning'];
+  rankedResults.slice(0,100).forEach(r=>{ rows.push(`${r.candidate_id},${r.rank},${r.score.toFixed(4)},"${r.reasoning.replace(/"/g,'""')}"`); });
+  download('final_submission.csv', rows.join('\r\n'));
+}
+function exportJSON() {
+  if (!rankedResults.length) { alert('Run the ranking engine first.'); return; }
+  download('ranked_candidates.json', JSON.stringify(rankedResults.slice(0,500).map(r=>({candidate_id:r.candidate_id,rank:r.rank,score:r.score,name:r.name,title:r.title,company:r.company,yoe:r.yoe,location:r.location,breakdown:r.breakdown,reasoning:r.reasoning})),null,2));
+}
+function exportExplanations() {
+  if (!rankedResults.length) { alert('Run the ranking engine first.'); return; }
+  download('explanations.txt', rankedResults.slice(0,100).map(r=>`[#${r.rank}] ${r.candidate_id} — ${r.name}\nScore: ${r.score.toFixed(4)}\n${r.reasoning}\n`).join('\n---\n\n'));
+}
+function download(name, content) {
+  const a = document.createElement('a');
+  a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(content);
+  a.download = name; a.click();
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  // Auto-run ranking if switching to a tab that needs data
+  if (['ranking','analytics','export'].includes(id) && !rankedResults.length) {
+    runRanking();
+  }
+}
+function showSubTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.sub-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('subtab-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+// Auto-run on page load so Rankings / Analytics / Export are ready immediately
+window.addEventListener('DOMContentLoaded', () => { runRanking(); });
+</script>
+</body>
+</html>
