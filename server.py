@@ -299,4 +299,4 @@ if __name__ == "__main__":
     print("  Frontend : http://localhost:8000")
     print("  API docs : http://localhost:8000/docs")
     print("─" * 42 + "\n")
-    uvicorn.run("server:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("server:app", host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
